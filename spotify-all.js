@@ -289,17 +289,27 @@ function premiumOverrides() {
         "ad-session-persistence": { kind: "bool", value: false },
         "nft-disabled": { kind: "str", value: "1" },
         // ── 播放能力 ──
+        // 注意：on-demand 必须为 true，否则免费账号无法任意点播、
+        //       会退化成只能随机播放。
         "on-demand": { kind: "bool", value: true },
         "streaming": { kind: "bool", value: true },
-        "streaming-rules": { kind: "str", value: "" },
-        "audio-quality": { kind: "str", value: "1" },
-        "high-bitrate": { kind: "bool", value: true },
-        "obfuscate-restricted-tracks": { kind: "bool", value: true },
+        // ★ 这里故意【不】覆盖以下几项，改动它们会导致跳歌 ★
+        //   audio-quality / high-bitrate / streaming-rules
+        //     决定客户端向服务端索要哪一档音质。本账号是真实 free 账号，
+        //     服务端只下发 48~64 kbps（profile 14/5/20），并且只对这些
+        //     码流签发解密密钥。一旦声明成 premium 档，客户端会去要
+        //     256+ kbps 的流，服务端不签发密钥 → 解密失败 →
+        //     播放 5~10 秒后自动跳歌并无限循环。
+        //   obfuscate-restricted-tracks
+        //     会把受限曲目标记为不可播，免费账号下同样会触发跳歌。
+        //   音质请在 App 内选择「自动」或「高」。
         // ── 离线 ──
-        "offline": { kind: "bool", value: true },
-        "offline-backup": { kind: "str", value: "UNRESTRICTED" },
-        "lyrics-offline": { kind: "bool", value: true },
-        "key-caching-auto-offline": { kind: "bool", value: true },
+        // ★ 同样不覆盖离线相关字段 ★
+        //   offline / offline-backup / key-caching-auto-offline 会让客户端
+        //   去申请「可离线持久化」的密钥。free 账号服务端不签发，
+        //   客户端拿不到密钥就会中断播放并跳歌。
+        //   而且离线下载本来也依赖服务端授权，改了也不会真的能下载，
+        //   所以这里全部保持原值。
         // ── 随机播放（premium 为纯随机）──
         "shuffle": { kind: "bool", value: false },
         "shuffle-algorithm": { kind: "str", value: "RANDOM" },
